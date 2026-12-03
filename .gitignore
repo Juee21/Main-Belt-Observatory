@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Production build & Vite cache
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# Python (build_artifacts.py)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
