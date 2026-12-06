@@ -270,18 +270,41 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
     }
 
     // 5. Overlay Markers (e.g., 19 HDBSCAN Cluster Centroids)
-    for (const ov of overlays) {
-      if (ov.x < view.xMin || ov.x > view.xMax || ov.y < view.yMin || ov.y > view.yMax) continue;
-      const px = toPxX(ov.x);
-      const py = toPxY(ov.y);
-      ctx.strokeStyle = ov.color;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(px, py, ov.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#f4f4f5';
+    if (overlays.length > 0) {
       ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillText(ov.label, px + ov.r + 3, py + 3);
+      for (const ov of overlays) {
+        if (ov.x < view.xMin || ov.x > view.xMax || ov.y < view.yMin || ov.y > view.yMax) continue;
+        const px = toPxX(ov.x);
+        const py = toPxY(ov.y);
+
+        // Dark outer halo for crisp legibility over dense points
+        ctx.strokeStyle = 'rgba(4, 4, 5, 0.92)';
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.arc(px, py, ov.r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Centroid ring + center dot
+        ctx.strokeStyle = ov.color;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.arc(px, py, ov.r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = ov.color;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark label pill
+        const tx = px + ov.r + 4;
+        const ty = py + 3;
+        const tw = ctx.measureText(ov.label).width;
+        ctx.fillStyle = 'rgba(7, 7, 10, 0.86)';
+        ctx.fillRect(tx - 2, py - 7, tw + 4, 13);
+        ctx.fillStyle = '#f4f4f5';
+        ctx.fillText(ov.label, tx, ty);
+      }
     }
 
     // 6. Selected Asteroid Target Reticle

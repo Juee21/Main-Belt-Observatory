@@ -109,6 +109,19 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
   const { points, overlays, xLabel, yLabel, xRange, yRange, grid } = useMemo(() => {
     const o = store.osculatingSample;
 
+    const ovs: OverlayMarker[] = [];
+    if (showClusterOverlay && plane !== 'q_Q') {
+      for (const c of store.osculatingClusters) {
+        ovs.push({
+          x: c.a_cluster,
+          y: plane === 'a_e' ? c.e_cluster : c.i_cluster,
+          r: Math.max(6, Math.min(13, Math.sqrt(c.size) * 0.25)),
+          label: `${c.family} (#${c.cluster_id})`,
+          color: '#f59e0b',
+        });
+      }
+    }
+
     if (morphActive && plane !== 'q_Q') {
       const pts: ScatterPoint[] = [];
       for (let idx = 0; idx < morphPairs.length; idx++) {
@@ -136,7 +149,7 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
       }
       return {
         points: pts,
-        overlays: [] as OverlayMarker[],
+        overlays: ovs,
         xLabel: morphT > 0.5 ? 'Semi-major axis (a -> a_p, AU)' : 'Osculating Semi-major axis a (AU)',
         yLabel: plane === 'a_e' ? 'Eccentricity (e -> e_p)' : 'Inclination (i -> i_p, deg)',
         xRange: [1.95, 3.55] as [number, number],
@@ -173,19 +186,6 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
             ? `${cls} · Proper HDBSCAN #${o.hdb[idx]}`
             : `${cls} · a=${a.toFixed(3)} AU`,
       });
-    }
-
-    const ovs: OverlayMarker[] = [];
-    if ((showClusterOverlay || colorMode === 'hdbscan') && plane !== 'q_Q') {
-      for (const c of store.osculatingClusters) {
-        ovs.push({
-          x: c.a_cluster,
-          y: plane === 'a_e' ? c.e_cluster : c.i_cluster,
-          r: Math.max(5, Math.min(13, Math.sqrt(c.size) * 0.25)),
-          label: `${c.family} (#${c.cluster_id})`,
-          color: '#60a5fa',
-        });
-      }
     }
 
     return {
@@ -316,11 +316,17 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
               <span>875k Full-Catalog Density</span>
             </span>
           </label>
-          <label className="check-row">
+          <label className="check-row" style={{ opacity: plane === 'q_Q' ? 0.5 : 1 }}>
             <span className="check-row-left">
-              <input type="checkbox" checked={showClusterOverlay} onChange={(e) => setShowClusterOverlay(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={showClusterOverlay}
+                disabled={plane === 'q_Q'}
+                onChange={(e) => setShowClusterOverlay(e.target.checked)}
+              />
               <span>Overlay 19 Family Centroids</span>
             </span>
+            {plane === 'q_Q' ? <span className="badge">a,e,i only</span> : <span className="badge badge-amber">19</span>}
           </label>
           <label className="check-row">
             <span className="check-row-left">
