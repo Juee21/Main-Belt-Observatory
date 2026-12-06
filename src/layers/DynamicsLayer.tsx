@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Crosshair, RotateCcw } from 'lucide-react';
 import { CanvasScatter, type ScatterPoint } from '../components/CanvasScatter';
+import { EditableProbeValue } from '../components/EditableProbeValue';
 import { popLabel, type ObservatoryStore } from '../utils/data';
 
 interface DynamicsLayerProps {
@@ -229,9 +230,19 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             <div>
-              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5 }}>
+              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10.5 }}>
                 <span style={{ color: 'var(--text-secondary)' }}>a_p (AU)</span>
-                <span style={{ color: 'var(--accent-blue)' }}>{probeA.toFixed(3)}</span>
+                <EditableProbeValue
+                  value={probeA}
+                  min={2.02}
+                  max={3.45}
+                  step={0.001}
+                  ariaLabel="Probe semi-major axis a_p (AU)"
+                  onChange={(v) => {
+                    if (!probeEnabled) setProbeEnabled(true);
+                    setProbeA(v);
+                  }}
+                />
               </div>
               <input
                 type="range"
@@ -240,13 +251,26 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
                 step={0.005}
                 value={probeA}
                 className="slider"
-                onChange={(e) => setProbeA(parseFloat(e.target.value))}
+                onChange={(e) => {
+                  if (!probeEnabled) setProbeEnabled(true);
+                  setProbeA(parseFloat(e.target.value));
+                }}
               />
             </div>
             <div>
-              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5 }}>
+              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10.5 }}>
                 <span style={{ color: 'var(--text-secondary)' }}>e_p</span>
-                <span style={{ color: 'var(--accent-blue)' }}>{probeE.toFixed(3)}</span>
+                <EditableProbeValue
+                  value={probeE}
+                  min={0.01}
+                  max={0.38}
+                  step={0.001}
+                  ariaLabel="Probe eccentricity e_p"
+                  onChange={(v) => {
+                    if (!probeEnabled) setProbeEnabled(true);
+                    setProbeE(v);
+                  }}
+                />
               </div>
               <input
                 type="range"
@@ -255,13 +279,26 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
                 step={0.003}
                 value={probeE}
                 className="slider"
-                onChange={(e) => setProbeE(parseFloat(e.target.value))}
+                onChange={(e) => {
+                  if (!probeEnabled) setProbeEnabled(true);
+                  setProbeE(parseFloat(e.target.value));
+                }}
               />
             </div>
             <div>
-              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5 }}>
+              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10.5 }}>
                 <span style={{ color: 'var(--text-secondary)' }}>sin i_p</span>
-                <span style={{ color: 'var(--accent-blue)' }}>{probeSinI.toFixed(3)}</span>
+                <EditableProbeValue
+                  value={probeSinI}
+                  min={0.01}
+                  max={0.55}
+                  step={0.001}
+                  ariaLabel="Probe inclination sin i_p"
+                  onChange={(v) => {
+                    if (!probeEnabled) setProbeEnabled(true);
+                    setProbeSinI(v);
+                  }}
+                />
               </div>
               <input
                 type="range"
@@ -270,7 +307,10 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
                 step={0.005}
                 value={probeSinI}
                 className="slider"
-                onChange={(e) => setProbeSinI(parseFloat(e.target.value))}
+                onChange={(e) => {
+                  if (!probeEnabled) setProbeEnabled(true);
+                  setProbeSinI(parseFloat(e.target.value));
+                }}
               />
             </div>
           </div>
