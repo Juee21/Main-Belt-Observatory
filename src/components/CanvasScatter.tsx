@@ -34,6 +34,8 @@ interface CanvasScatterProps {
   selectedId?: string | null;
   onSelectPoint?: (pt: ScatterPoint) => void;
   hudNote?: string;
+  resetSignal?: number;
+  floatingOverlay?: React.ReactNode;
 }
 
 interface ViewBox {
@@ -74,8 +76,10 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
   selectedId = null,
   onSelectPoint,
   hudNote,
+  resetSignal = 0,
+  floatingOverlay = null,
 }) => {
-  const boxRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [size, setSize] = useState({ w: 800, h: 520 });
@@ -99,7 +103,7 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
     startView: ViewBox;
   } | null>(null);
 
-  // Reset view when default ranges change (e.g., switching plane a_p vs e_p -> a_p vs sin i_p)
+  // Reset view when default ranges change or parent triggers Reset View
   useEffect(() => {
     setView({
       xMin: defaultXRange[0],
@@ -107,11 +111,11 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       yMin: defaultYRange[0],
       yMax: defaultYRange[1],
     });
-  }, [defaultXRange[0], defaultXRange[1], defaultYRange[0], defaultYRange[1]]);
+  }, [defaultXRange[0], defaultXRange[1], defaultYRange[0], defaultYRange[1], resetSignal]);
 
-  // Resize observer
+  // Resize observer on the canvas viewport (above the thin footer strip)
   useEffect(() => {
-    const el = boxRef.current;
+    const el = viewportRef.current;
     if (!el) return;
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -125,7 +129,7 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  const PAD = { top: 18, right: 20, bottom: 40, left: 56 };
+  const PAD = { top: 16, right: 18, bottom: 38, left: 54 };
 
   // Main render loop
   useEffect(() => {
@@ -138,7 +142,9 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
     if (!ctx) return;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size.w, size.h);
+    // Pure pitch-black plot background (#040405)
+    ctx.fillStyle = '#040405';
+    ctx.fillRect(0, 0, size.w, size.h);
 
     const plotW = Math.max(10, size.w - PAD.left - PAD.right);
     const plotH = Math.max(10, size.h - PAD.top - PAD.bottom);
@@ -146,11 +152,11 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
     const toPxX = (x: number) => PAD.left + ((x - view.xMin) / (view.xMax - view.xMin)) * plotW;
     const toPxY = (y: number) => PAD.top + (1 - (y - view.yMin) / (view.yMax - view.yMin)) * plotH;
 
-    // 1. Blueprint Gridlines
+    // 1. Crisp Hairline Gridlines
     const xTicks = niceTicks(view.xMin, view.xMax, 7);
     const yTicks = niceTicks(view.yMin, view.yMax, 6);
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (const xt of xTicks) {
@@ -171,7 +177,7 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
     ctx.rect(PAD.left, PAD.top, plotW, plotH);
     ctx.clip();
 
-    // 2. Full-Catalog 2D Density Grid (all ~1M or ~875k points)
+    // 2. Full-Catalog 2D Density Grid (Monochrome graphite/charcoal for count; semantic amber/crimson for LCE/RMS)
     if (densityGrid && densityMode !== 'none') {
       const [gx0, gx1] = densityGrid.xRange;
       const [gy0, gy1] = densityGrid.yRange;
@@ -193,27 +199,28 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
         const px1 = toPxX(x1);
         const py1 = toPxY(y0);
         const py0 = toPxY(y1);
-        const bw = Math.max(1.2, px1 - px0 + 0.6);
-        const bh = Math.max(1.2, py1 - py0 + 0.6);
+        const bw = Math.max(1.2, px1 - px0 + 0.5);
+        const bh = Math.max(1.2, py1 - py0 + 0.5);
 
         if (densityMode === 'count') {
           const norm = Math.min(1, Math.log10(cnt + 1) / 3.1);
-          ctx.fillStyle = `rgba(56, 189, 248, ${(0.06 + norm * 0.34).toFixed(3)})`;
+          const ch = Math.round(255 - norm * 42); // 255 -> ~213 neutral light slate/graphite
+          const alpha = 0.03 + norm * 0.13; // 0.03 up to 0.16
+          ctx.fillStyle = `rgba(${ch}, ${Math.min(255, ch + 4)}, ${Math.min(255, ch + 14)}, ${alpha.toFixed(3)})`;
         } else if (densityMode === 'lce' && b.length >= 5) {
-          // log10(LCE) spans roughly -1.5 to +2.3
           const logLce = b[4];
           const t = Math.max(0, Math.min(1, (logLce + 0.5) / 2.3));
-          const r = Math.round(56 + t * 195);
-          const g = Math.round(189 - t * 100);
-          const bl = Math.round(248 - t * 190);
-          ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.12 + Math.min(0.42, Math.log10(cnt + 1) * 0.14)).toFixed(3)})`;
+          const r = Math.round(100 + t * 145);
+          const g = Math.round(130 + (1 - Math.abs(t - 0.5) * 2) * 30 - t * 65);
+          const bl = Math.round(160 - t * 115);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.08 + Math.min(0.28, Math.log10(cnt + 1) * 0.09)).toFixed(3)})`;
         } else if (densityMode === 'rms' && b.length >= 6) {
           const logRms = b[5];
           const t = Math.max(0, Math.min(1, (logRms + 6.5) / 3.5));
-          const r = Math.round(30 + t * 214);
-          const g = Math.round(180 - t * 115);
-          const bl = Math.round(220 - t * 130);
-          ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.12 + Math.min(0.42, Math.log10(cnt + 1) * 0.14)).toFixed(3)})`;
+          const r = Math.round(90 + t * 154);
+          const g = Math.round(130 - t * 65);
+          const bl = Math.round(170 - t * 90);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.08 + Math.min(0.28, Math.log10(cnt + 1) * 0.09)).toFixed(3)})`;
         } else {
           continue;
         }
@@ -221,7 +228,7 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       }
     }
 
-    // 3. Kirkwood Gap Markers
+    // 3. Kirkwood Gap Markers (Warm Amber)
     if (showKirkwood) {
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1;
@@ -229,14 +236,14 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       for (const gap of KIRKWOOD_GAPS) {
         if (gap.a < view.xMin || gap.a > view.xMax) continue;
         const px = Math.round(toPxX(gap.a)) + 0.5;
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
         ctx.beginPath();
         ctx.moveTo(px, PAD.top);
         ctx.lineTo(px, PAD.top + plotH);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
-        ctx.fillText(gap.label, px + 3, PAD.top + 12);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
+        ctx.fillText(gap.label, px + 4, PAD.top + 13);
       }
       ctx.setLineDash([]);
     }
@@ -268,11 +275,11 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       const px = toPxX(ov.x);
       const py = toPxY(ov.y);
       ctx.strokeStyle = ov.color;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(px, py, ov.r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#e2e8f0';
+      ctx.fillStyle = '#f4f4f5';
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.fillText(ov.label, px + ov.r + 3, py + 3);
     }
@@ -286,7 +293,7 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       ctx.beginPath();
       ctx.arc(px, py, 7, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.9)';
       ctx.beginPath();
       ctx.moveTo(px - 12, py);
       ctx.lineTo(px + 12, py);
@@ -295,13 +302,13 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       ctx.stroke();
     }
 
-    // 7. Catalog Region Probe Crosshair
+    // 7. Catalog Region Probe Crosshair (Subtle dashed slate)
     if (probeTarget) {
       const px = toPxX(probeTarget.x);
       const py = toPxY(probeTarget.y);
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(px, PAD.top);
       ctx.lineTo(px, PAD.top + plotH);
@@ -309,42 +316,44 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       ctx.lineTo(PAD.left + plotW, py);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.arc(px, py, 8.5, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     ctx.restore();
 
     // 8. Plot Border & Axis Ticks
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
     ctx.lineWidth = 1;
     ctx.strokeRect(PAD.left + 0.5, PAD.top + 0.5, plotW, plotH);
 
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#71717a';
     ctx.font = '10.5px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     for (const xt of xTicks) {
       const px = toPxX(xt);
-      ctx.fillText(String(Number(xt.toFixed(3))), px, PAD.top + plotH + 15);
+      ctx.fillText(String(Number(xt.toFixed(3))), px, PAD.top + plotH + 14);
     }
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#a1a1aa';
     ctx.font = '11px Inter, sans-serif';
     ctx.fillText(xLabel, PAD.left + plotW / 2, size.h - 6);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#71717a';
     ctx.font = '10.5px "JetBrains Mono", monospace';
     for (const yt of yTicks) {
       const py = toPxY(yt);
-      ctx.fillText(String(Number(yt.toFixed(3))), PAD.left - 6, py + 3);
+      ctx.fillText(String(Number(yt.toFixed(3))), PAD.left - 7, py + 3);
     }
 
     ctx.save();
     ctx.translate(14, PAD.top + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#a1a1aa';
     ctx.font = '11px Inter, sans-serif';
     ctx.fillText(yLabel, 0, 0);
     ctx.restore();
@@ -451,61 +460,59 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
   };
 
   return (
-    <div
-      ref={boxRef}
-      className="canvas-box"
-      onWheel={handleWheel}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={() => {
-        dragRef.current = null;
-        setHoverInfo(null);
-      }}
-    >
-      <canvas
-        ref={canvasRef}
-        style={{ width: size.w, height: size.h, display: 'block', cursor: dragRef.current?.active ? 'grabbing' : hoverInfo ? 'pointer' : 'crosshair' }}
-      />
-
-      <button
-        className="btn btn-sm"
-        style={{ position: 'absolute', top: 10, right: 12, opacity: 0.9 }}
-        onClick={() =>
-          setView({
-            xMin: defaultXRange[0],
-            xMax: defaultXRange[1],
-            yMin: defaultYRange[0],
-            yMax: defaultYRange[1],
-          })
-        }
+    <div className="canvas-box">
+      <div
+        ref={viewportRef}
+        className="canvas-viewport"
+        onWheel={handleWheel}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={() => {
+          dragRef.current = null;
+          setHoverInfo(null);
+        }}
       >
-        Reset View
-      </button>
+        <canvas
+          ref={canvasRef}
+          style={{
+            width: size.w,
+            height: size.h,
+            display: 'block',
+            cursor: dragRef.current?.active ? 'grabbing' : hoverInfo ? 'pointer' : 'crosshair',
+          }}
+        />
 
-      <div className="canvas-hud">
-        {points.length.toLocaleString()} pts{hudNote ? ` · ${hudNote}` : ''} · Scroll zoom / Drag pan / Click inspect
+        {floatingOverlay}
+
+        {hoverInfo && (
+          <div
+            className="tooltip-box"
+            style={{
+              left: Math.min(size.w - 230, hoverInfo.px + 12),
+              top: Math.max(10, hoverInfo.py - 46),
+            }}
+          >
+            <div style={{ fontWeight: 600 }}>{hoverInfo.pt.label}</div>
+            {hoverInfo.pt.sublabel && (
+              <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                {hoverInfo.pt.sublabel}
+              </div>
+            )}
+            <div className="mono" style={{ fontSize: 10, color: 'var(--accent-blue)', marginTop: 2 }}>
+              x={hoverInfo.pt.x.toFixed(4)} · y={hoverInfo.pt.y.toFixed(4)}
+            </div>
+          </div>
+        )}
       </div>
 
-      {hoverInfo && (
-        <div
-          className="tooltip-box"
-          style={{
-            left: Math.min(size.w - 220, hoverInfo.px + 12),
-            top: Math.max(10, hoverInfo.py - 46),
-          }}
-        >
-          <div style={{ fontWeight: 600 }}>{hoverInfo.pt.label}</div>
-          {hoverInfo.pt.sublabel && (
-            <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-              {hoverInfo.pt.sublabel}
-            </div>
-          )}
-          <div className="mono" style={{ fontSize: 10, color: 'var(--accent-cyan)', marginTop: 2 }}>
-            x={hoverInfo.pt.x.toFixed(4)} · y={hoverInfo.pt.y.toFixed(4)}
-          </div>
-        </div>
-      )}
+      {/* Dedicated thin telemetry footer strip below canvas & X-axis */}
+      <div className="canvas-footer">
+        <span>
+          {points.length.toLocaleString()} pts{hudNote ? ` · ${hudNote}` : ''}
+        </span>
+        <span>Scroll zoom · Drag pan · Click inspect</span>
+      </div>
     </div>
   );
 };

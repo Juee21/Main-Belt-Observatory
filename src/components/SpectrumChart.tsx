@@ -77,7 +77,7 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
   const xTicks = [0.45, 0.55, 0.65, 0.75, 0.85, 0.92];
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', background: '#040405', borderRadius: 4, border: '1px solid var(--border-subtle)', padding: 4 }}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         style={{ width: '100%', height: 'auto', display: 'block' }}
@@ -106,13 +106,13 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
               x2={PAD.left + plotW}
               y1={toY(yt)}
               y2={toY(yt)}
-              stroke="rgba(148,163,184,0.12)"
+              stroke="rgba(255,255,255,0.05)"
             />
             <text
               x={PAD.left - 7}
               y={toY(yt) + 3}
               textAnchor="end"
-              fill="#94a3b8"
+              fill="#71717a"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -128,14 +128,14 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
               x2={toX(xt)}
               y1={PAD.top}
               y2={PAD.top + plotH}
-              stroke={xt === 0.55 ? 'rgba(56,189,248,0.28)' : 'rgba(148,163,184,0.1)'}
+              stroke={xt === 0.55 ? 'rgba(96,165,250,0.32)' : 'rgba(255,255,255,0.05)'}
               strokeDasharray={xt === 0.55 ? '3 3' : undefined}
             />
             <text
               x={toX(xt)}
               y={PAD.top + plotH + 15}
               textAnchor="middle"
-              fill="#94a3b8"
+              fill="#71717a"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -150,18 +150,18 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
           x2={PAD.left + plotW}
           y1={toY(1.0)}
           y2={toY(1.0)}
-          stroke="rgba(148,163,184,0.28)"
+          stroke="rgba(255,255,255,0.16)"
           strokeDasharray="4 4"
         />
 
         {/* Class ±1 sigma band & mean */}
-        {bandPath && <path d={bandPath} fill="rgba(148, 163, 184, 0.14)" />}
+        {bandPath && <path d={bandPath} fill="rgba(255, 255, 255, 0.08)" />}
         {meanPath && (
           <path
             d={meanPath}
             fill="none"
-            stroke="#94a3b8"
-            strokeWidth="1.5"
+            stroke="#a1a1aa"
+            strokeWidth="1.4"
             strokeDasharray="5 3"
           />
         )}
@@ -185,7 +185,7 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
           width={plotW}
           height={plotH}
           fill="none"
-          stroke="rgba(148,163,184,0.3)"
+          stroke="rgba(255,255,255,0.12)"
         />
 
         {/* Axis labels */}
@@ -193,7 +193,7 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
           x={PAD.left + plotW / 2}
           y={H - 5}
           textAnchor="middle"
-          fill="#cbd5e1"
+          fill="#a1a1aa"
           fontSize="11"
         >
           Wavelength (μm) · Normalized at 0.55 μm
@@ -202,7 +202,7 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
           x={14}
           y={PAD.top + plotH / 2}
           textAnchor="middle"
-          fill="#cbd5e1"
+          fill="#a1a1aa"
           fontSize="11"
           transform={`rotate(-90, 14, ${PAD.top + plotH / 2})`}
         >
@@ -225,7 +225,7 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
             x={PAD.left + plotW - 8}
             y={PAD.top + 14}
             textAnchor="end"
-            fill="#94a3b8"
+            fill="#a1a1aa"
             fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -245,7 +245,7 @@ export const SpectrumChart: React.FC<SpectrumChartProps> = ({
             <text
               x={PAD.left + 8}
               y={PAD.top + plotH - 8}
-              fill="#e2e8f0"
+              fill="#f4f4f5"
               fontSize="10.5"
               fontFamily="JetBrains Mono, monospace"
             >

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 import { CanvasScatter, type OverlayMarker, type ScatterPoint } from '../components/CanvasScatter';
 import { OSC_CLASS_COLORS, type ObservatoryStore } from '../utils/data';
 
@@ -7,29 +7,28 @@ interface SnapshotLayerProps {
   store: ObservatoryStore;
   selectedId: string | null;
   onSelectAsteroid: (idOrName: string) => void;
-  onOpenFigures: () => void;
 }
 
 type PlaneMode = 'a_e' | 'a_i' | 'q_Q';
 type ColorMode = 'class' | 'hdbscan';
 
 function hslPalette(id: number): string {
-  if (id < 0) return 'rgba(100, 116, 139, 0.35)';
+  if (id < 0) return 'rgba(161, 161, 170, 0.18)';
   const hue = (id * 137.508) % 360;
-  return `hsl(${hue.toFixed(0)}, 76%, 60%)`;
+  return `hsl(${hue.toFixed(0)}, 80%, 62%)`;
 }
 
 export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
   store,
   selectedId,
   onSelectAsteroid,
-  onOpenFigures,
 }) => {
   const [plane, setPlane] = useState<PlaneMode>('a_e');
   const [colorMode, setColorMode] = useState<ColorMode>('class');
   const [showDensity, setShowDensity] = useState(true);
   const [showClusterOverlay, setShowClusterOverlay] = useState(false);
   const [includeOuter, setIncludeOuter] = useState(false);
+  const [resetSignal, setResetSignal] = useState(0);
   const [enabledClasses, setEnabledClasses] = useState<Record<string, boolean>>({
     MBA: true,
     IMB: true,
@@ -43,7 +42,7 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
 
   // Osculating <-> Proper animated morph state
   const [morphActive, setMorphActive] = useState(false);
-  const [morphTarget, setMorphTarget] = useState<0 | 1>(0); // 0=Osculating, 1=Proper
+  const [morphTarget, setMorphTarget] = useState<0 | 1>(0);
   const [morphT, setMorphT] = useState(0);
   const animRef = useRef<number | null>(null);
 
@@ -57,7 +56,6 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
 
     const tick = (now: number) => {
       const p = Math.min(1, (now - startTime) / duration);
-      // smoothstep easing
       const ease = p * p * (3 - 2 * p);
       setMorphT(startVal + (endVal - startVal) * ease);
       if (p < 1) {
@@ -70,7 +68,6 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
     };
   }, [morphTarget, morphActive]);
 
-  // Precompute matched Osculating <-> Proper pairs (32k+ shared objects)
   const morphPairs = useMemo(() => {
     const o = store.osculatingSample;
     const p = store.properSample;
@@ -126,12 +123,12 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
             ? hslPalette(m.hdb)
             : m.fam > 0
               ? hslPalette(m.fam)
-              : 'rgba(148, 163, 184, 0.35)';
+              : 'rgba(161, 161, 170, 0.2)';
         pts.push({
           x,
           y,
           color,
-          size: m.fam > 0 ? 2.1 : 1.5,
+          size: m.fam > 0 ? 2.1 : 1.4,
           id: m.id,
           label: m.name,
           sublabel: m.fam > 0 ? `${store.familyMap.get(m.fam)?.name ?? `Fam ${m.fam}`} · HDBSCAN #${m.hdb}` : `Background · ${m.cls}`,
@@ -162,13 +159,13 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
       const color =
         colorMode === 'hdbscan'
           ? hslPalette(o.hdb[idx])
-          : OSC_CLASS_COLORS[cls] || '#94a3b8';
+          : OSC_CLASS_COLORS[cls] || '#a1a1aa';
 
       pts.push({
         x,
         y,
         color,
-        size: cls === 'NEA' || cls === 'TNO' || cls === 'CEN' ? 2.3 : 1.7,
+        size: cls === 'NEA' || cls === 'TNO' || cls === 'CEN' ? 2.3 : 1.65,
         id: o.id[idx] || o.name[idx],
         label: o.name[idx],
         sublabel:
@@ -186,7 +183,7 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
           y: plane === 'a_e' ? c.e_cluster : c.i_cluster,
           r: Math.max(5, Math.min(13, Math.sqrt(c.size) * 0.25)),
           label: `${c.family} (#${c.cluster_id})`,
-          color: '#38bdf8',
+          color: '#60a5fa',
         });
       }
     }
@@ -241,17 +238,17 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
         </div>
 
         {/* Osculating <-> Proper Morph */}
-        <div className="panel-card" style={{ borderColor: morphActive ? 'rgba(56,189,248,0.45)' : undefined }}>
+        <div className="panel-card" style={{ borderColor: morphActive ? 'var(--accent-blue-border)' : undefined }}>
           <h3 className="panel-title">
             <span>Osculating ↔ Proper Morph</span>
-            <span className="badge badge-cyan">{morphPairs.length.toLocaleString()} shared</span>
+            <span className="badge badge-cyan">{morphPairs.length.toLocaleString()}</span>
           </h3>
           <p style={{ fontSize: 11.5, color: 'var(--text-secondary)', margin: '0 0 8px 0' }}>
             Watch planetary perturbations collapse into tight proper-element families across {morphPairs.length.toLocaleString()} shared asteroids.
           </p>
           <div style={{ display: 'flex', gap: 6 }}>
             <button
-              className={`btn btn-sm ${morphActive && morphTarget === 1 ? 'btn-accent' : ''}`}
+              className={`btn btn-sm ${morphActive && morphTarget === 1 ? 'btn-accent' : 'btn-flat'}`}
               style={{ flex: 1, justifyContent: 'center' }}
               disabled={plane === 'q_Q'}
               onClick={() => {
@@ -264,7 +261,7 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
             </button>
             {morphActive && (
               <button
-                className="btn btn-sm"
+                className="btn btn-sm btn-flat"
                 onClick={() => {
                   setMorphActive(false);
                   setMorphTarget(0);
@@ -299,39 +296,38 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
         {/* Color & Overlay Mode */}
         <div className="panel-card">
           <h3 className="panel-title">Color &amp; Overlays</h3>
-          <div className="pill-group" style={{ width: '100%', marginBottom: 8 }}>
+          <div className="segmented-2x2" style={{ marginBottom: 8 }}>
             <button
-              className={`pill-btn ${colorMode === 'class' ? 'active' : ''}`}
-              style={{ flex: 1 }}
+              className={`seg-btn ${colorMode === 'class' ? 'active' : ''}`}
               onClick={() => setColorMode('class')}
             >
               Rule-Based Pop
             </button>
             <button
-              className={`pill-btn ${colorMode === 'hdbscan' ? 'active' : ''}`}
-              style={{ flex: 1 }}
+              className={`seg-btn ${colorMode === 'hdbscan' ? 'active' : ''}`}
               onClick={() => setColorMode('hdbscan')}
             >
               HDBSCAN Clusters
             </button>
           </div>
           <label className="check-row">
-            <input type="checkbox" checked={showDensity} onChange={(e) => setShowDensity(e.target.checked)} />
-            <span>Show 875k Full-Catalog Density</span>
+            <span className="check-row-left">
+              <input type="checkbox" checked={showDensity} onChange={(e) => setShowDensity(e.target.checked)} />
+              <span>875k Full-Catalog Density</span>
+            </span>
           </label>
           <label className="check-row">
-            <input type="checkbox" checked={showClusterOverlay} onChange={(e) => setShowClusterOverlay(e.target.checked)} />
-            <span>Overlay 19 Family Centroids (CSV)</span>
+            <span className="check-row-left">
+              <input type="checkbox" checked={showClusterOverlay} onChange={(e) => setShowClusterOverlay(e.target.checked)} />
+              <span>Overlay 19 Family Centroids</span>
+            </span>
           </label>
           <label className="check-row">
-            <input type="checkbox" checked={includeOuter} onChange={(e) => setIncludeOuter(e.target.checked)} />
-            <span>Include TNO / CEN Outliers (&gt;5.6 AU)</span>
+            <span className="check-row-left">
+              <input type="checkbox" checked={includeOuter} onChange={(e) => setIncludeOuter(e.target.checked)} />
+              <span>TNO / CEN Outliers (&gt;5.6 AU)</span>
+            </span>
           </label>
-          {colorMode === 'hdbscan' && (
-            <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 6 }}>
-              Overlays the 19 osculating HDBSCAN centroids (`family_matches.csv`) and colors shared asteroids by Repo 2 proper-space HDBSCAN clusters.
-            </div>
-          )}
         </div>
 
         {/* Orbital Population Filter */}
@@ -340,21 +336,23 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
             {Object.entries(store.osculatingGrid.counts.classes).map(([cls, cnt]) => (
               <label key={cls} className="check-row" style={{ fontSize: 11 }}>
-                <input
-                  type="checkbox"
-                  checked={!!enabledClasses[cls]}
-                  onChange={() => toggleClass(cls)}
-                />
-                <span
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 2,
-                    background: OSC_CLASS_COLORS[cls] || '#94a3b8',
-                    display: 'inline-block',
-                  }}
-                />
-                <span className="mono">{cls}</span>
+                <span className="check-row-left">
+                  <input
+                    type="checkbox"
+                    checked={!!enabledClasses[cls]}
+                    onChange={() => toggleClass(cls)}
+                  />
+                  <span
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: 2,
+                      background: OSC_CLASS_COLORS[cls] || '#a1a1aa',
+                      display: 'inline-block',
+                    }}
+                  />
+                  <span className="mono">{cls}</span>
+                </span>
                 <span className="mono" style={{ color: 'var(--text-muted)', fontSize: 10 }}>
                   {cnt >= 1000 ? `${(cnt / 1000).toFixed(0)}k` : cnt}
                 </span>
@@ -390,8 +388,9 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
                 : '875,130 Minor Planet Center / AstOrb Osculating Snapshot'}
             </span>
           </div>
-          <button className="btn btn-sm" onClick={onOpenFigures}>
-            <Image size={13} /> Notebook Figures
+
+          <button className="btn btn-sm btn-flat" onClick={() => setResetSignal((n) => n + 1)}>
+            <RotateCcw size={12} /> Reset View
           </button>
         </div>
 
@@ -408,6 +407,7 @@ export const SnapshotLayer: React.FC<SnapshotLayerProps> = ({
           selectedId={selectedId}
           onSelectPoint={(pt) => onSelectAsteroid(pt.id || pt.label)}
           hudNote={morphActive ? `Morph t=${morphT.toFixed(2)}` : `${plane} · ${colorMode}`}
+          resetSignal={resetSignal}
         />
       </section>
     </div>

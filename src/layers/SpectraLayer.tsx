@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Image, Search } from 'lucide-react';
+import { ExternalLink, RotateCcw, Search } from 'lucide-react';
 import { CanvasScatter, type ScatterPoint } from '../components/CanvasScatter';
 import { SpectrumChart } from '../components/SpectrumChart';
 import type { SpectrumRecord } from '../types';
@@ -23,6 +23,7 @@ export const SpectraLayer: React.FC<SpectraLayerProps> = ({
   const [plane, setPlane] = useState<FeaturePlane>('slope_depth09');
   const [groupFilter, setGroupFilter] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [resetSignal, setResetSignal] = useState(0);
   const [activeSpec, setActiveSpec] = useState<SpectrumRecord>(() => {
     return store.spectraByName.get('4 Vesta') || store.spectraCatalog.records[0];
   });
@@ -141,16 +142,21 @@ export const SpectraLayer: React.FC<SpectraLayerProps> = ({
             </div>
           </div>
 
-          <div className="pill-group">
-            {(['ALL', 'S', 'C', 'X', 'Other'] as const).map((g) => (
-              <button
-                key={g}
-                className={`pill-btn ${groupFilter === g ? 'active' : ''}`}
-                onClick={() => setGroupFilter(g)}
-              >
-                {g}
-              </button>
-            ))}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="pill-group">
+              {(['ALL', 'S', 'C', 'X', 'Other'] as const).map((g) => (
+                <button
+                  key={g}
+                  className={`pill-btn ${groupFilter === g ? 'active' : ''}`}
+                  onClick={() => setGroupFilter(g)}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <button className="btn btn-sm btn-flat" onClick={() => setResetSignal((n) => n + 1)} title="Reset feature space zoom">
+              <RotateCcw size={12} />
+            </button>
           </div>
         </div>
 
@@ -167,6 +173,7 @@ export const SpectraLayer: React.FC<SpectraLayerProps> = ({
               if (rec) setActiveSpec(rec);
             }}
             hudNote={`${points.length} crossmatched spectra plotted (${fusionTotal.toLocaleString()} w/ unified_df features)`}
+            resetSignal={resetSignal}
           />
         </div>
 
@@ -204,7 +211,7 @@ export const SpectraLayer: React.FC<SpectraLayerProps> = ({
                     key={r.name}
                     onClick={() => setActiveSpec(r)}
                     style={{
-                      background: r.name === activeSpec.name ? 'rgba(56,189,248,0.14)' : undefined,
+                      background: r.name === activeSpec.name ? 'rgba(96, 165, 250, 0.14)' : undefined,
                     }}
                   >
                     <td style={{ fontWeight: r.name === activeSpec.name ? 600 : 400 }}>{r.name}</td>
@@ -244,9 +251,6 @@ export const SpectraLayer: React.FC<SpectraLayerProps> = ({
           <div style={{ display: 'flex', gap: 6 }}>
             <button className="btn btn-sm btn-accent" onClick={() => onSelectAsteroid(activeSpec.name)}>
               Open Dossier <ExternalLink size={12} />
-            </button>
-            <button className="btn btn-sm" onClick={onOpenFigures}>
-              <Image size={13} /> Notebook Figures
             </button>
           </div>
         </div>

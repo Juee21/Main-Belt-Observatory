@@ -184,7 +184,6 @@ export const App: React.FC = () => {
             store={store}
             selectedId={selectedId}
             onSelectAsteroid={handleSelectAsteroid}
-            onOpenFigures={() => setFiguresOpen(true)}
           />
         )}
         {activeLayer === 'dynamics' && (
@@ -192,7 +191,6 @@ export const App: React.FC = () => {
             store={store}
             selectedId={selectedId}
             onSelectAsteroid={handleSelectAsteroid}
-            onOpenFigures={() => setFiguresOpen(true)}
           />
         )}
         {activeLayer === 'spectra' && (
@@ -207,7 +205,6 @@ export const App: React.FC = () => {
           <ForensicsLayer
             store={store}
             onSelectAsteroid={handleSelectAsteroid}
-            onOpenFigures={() => setFiguresOpen(true)}
           />
         )}
       </main>

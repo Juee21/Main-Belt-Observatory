@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Image, Search, ShieldAlert } from 'lucide-react';
+import { Search, ShieldAlert } from 'lucide-react';
 import type { ObservatoryStore } from '../utils/data';
 
 interface ForensicsLayerProps {
   store: ObservatoryStore;
   onSelectAsteroid: (idOrName: string) => void;
-  onOpenFigures: () => void;
 }
 
 type SortKey = 'anomaly_score' | 'spectral_distance' | 'orbital_distance' | 'lce' | 'name';
@@ -13,7 +12,6 @@ type SortKey = 'anomaly_score' | 'spectral_distance' | 'orbital_distance' | 'lce
 export const ForensicsLayer: React.FC<ForensicsLayerProps> = ({
   store,
   onSelectAsteroid,
-  onOpenFigures,
 }) => {
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [familyFilter, setFamilyFilter] = useState<number>(0);
@@ -84,9 +82,6 @@ export const ForensicsLayer: React.FC<ForensicsLayerProps> = ({
               {store.spectraCatalog.records.filter((r) => r.has_fusion).length.toLocaleString()} Crossmatched · {purity.length} Multi-Member Families · {interlopers.length} Interloper Audits
             </span>
           </div>
-          <button className="btn btn-sm" onClick={onOpenFigures}>
-            <Image size={13} /> Notebook Figures
-          </button>
         </div>
 
         {/* 1. C vs S Heliocentric Gradient */}
@@ -97,35 +92,35 @@ export const ForensicsLayer: React.FC<ForensicsLayerProps> = ({
               r = {belt_mapping.r_pearson.toFixed(3)} · χ² = {belt_mapping.chi2.toFixed(1)}
             </span>
           </h4>
-          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', background: '#040405', borderRadius: 4, border: '1px solid var(--border-subtle)' }}>
             {[0, 0.25, 0.5, 0.75, 1].map((t) => (
               <g key={t}>
-                <line x1={PAD.left} x2={PAD.left + pw} y1={toY(t)} y2={toY(t)} stroke="rgba(148,163,184,0.12)" />
-                <text x={PAD.left - 6} y={toY(t) + 3} textAnchor="end" fill="#94a3b8" fontSize="9.5" fontFamily="JetBrains Mono, monospace">
+                <line x1={PAD.left} x2={PAD.left + pw} y1={toY(t)} y2={toY(t)} stroke="rgba(255,255,255,0.05)" />
+                <text x={PAD.left - 6} y={toY(t) + 3} textAnchor="end" fill="#71717a" fontSize="9.5" fontFamily="JetBrains Mono, monospace">
                   {(t * 100).toFixed(0)}%
                 </text>
               </g>
             ))}
             {bins.filter((_, i) => i % 2 === 0).map((b) => (
-              <text key={b.bin_center} x={toX(b.bin_center)} y={PAD.top + ph + 14} textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="JetBrains Mono, monospace">
+              <text key={b.bin_center} x={toX(b.bin_center)} y={PAD.top + ph + 14} textAnchor="middle" fill="#71717a" fontSize="9.5" fontFamily="JetBrains Mono, monospace">
                 {b.bin_center.toFixed(2)}
               </text>
             ))}
             <path d={sPath} fill="none" stroke="#f59e0b" strokeWidth="2.2" />
-            <path d={cPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" />
+            <path d={cPath} fill="none" stroke="#60a5fa" strokeWidth="2.2" />
             {bins.map((b) => (
               <g key={b.bin_center}>
                 <circle cx={toX(b.bin_center)} cy={toY(b.s_fraction)} r="2.8" fill="#f59e0b" />
-                <circle cx={toX(b.bin_center)} cy={toY(b.c_fraction)} r="2.8" fill="#38bdf8" />
+                <circle cx={toX(b.bin_center)} cy={toY(b.c_fraction)} r="2.8" fill="#60a5fa" />
               </g>
             ))}
             <text x={PAD.left + 8} y={PAD.top + 12} fill="#f59e0b" fontSize="10" fontFamily="JetBrains Mono, monospace">
               ● S-Complex Fraction
             </text>
-            <text x={PAD.left + 150} y={PAD.top + 12} fill="#38bdf8" fontSize="10" fontFamily="JetBrains Mono, monospace">
+            <text x={PAD.left + 150} y={PAD.top + 12} fill="#60a5fa" fontSize="10" fontFamily="JetBrains Mono, monospace">
               ● C-Complex Fraction
             </text>
-            <text x={PAD.left + pw / 2} y={H - 4} textAnchor="middle" fill="#cbd5e1" fontSize="10">
+            <text x={PAD.left + pw / 2} y={H - 4} textAnchor="middle" fill="#a1a1aa" fontSize="10">
               Proper Semi-major Axis a_p (AU)
             </text>
           </svg>
@@ -195,7 +190,7 @@ export const ForensicsLayer: React.FC<ForensicsLayerProps> = ({
                     key={p.family_1}
                     onClick={() => setFamilyFilter((prev) => (prev === p.family_1 ? 0 : p.family_1))}
                     style={{
-                      background: familyFilter === p.family_1 ? 'rgba(56,189,248,0.14)' : undefined,
+                      background: familyFilter === p.family_1 ? 'rgba(96, 165, 250, 0.14)' : undefined,
                     }}
                   >
                     <td style={{ fontWeight: 500 }}>{p.family_name}</td>
