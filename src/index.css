@@ -593,12 +593,19 @@ input[type='range'].slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
+  height: 18px;
+  padding: 0;
+  margin: 1px 0;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+input[type='range'].slider::-webkit-slider-runnable-track {
   height: 4px;
   background: #27272a;
   border-radius: 999px;
-  outline: none;
-  cursor: pointer;
-  margin: 4px 0;
 }
 
 input[type='range'].slider::-webkit-slider-thumb {
@@ -606,16 +613,28 @@ input[type='range'].slider::-webkit-slider-thumb {
   appearance: none;
   width: 12px;
   height: 12px;
+  margin-top: -4px;
   border-radius: 50%;
   background: #e4e4e7;
   border: 1px solid #09090b;
-  cursor: pointer;
+  pointer-events: auto;
+  cursor: grab;
   transition: transform 0.1s ease, background 0.1s ease;
 }
 
 input[type='range'].slider::-webkit-slider-thumb:hover {
   background: #ffffff;
-  transform: scale(1.1);
+  transform: scale(1.12);
+}
+
+input[type='range'].slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+
+input[type='range'].slider::-moz-range-track {
+  height: 4px;
+  background: #27272a;
+  border-radius: 999px;
 }
 
 input[type='range'].slider::-moz-range-thumb {
@@ -624,7 +643,12 @@ input[type='range'].slider::-moz-range-thumb {
   border-radius: 50%;
   background: #e4e4e7;
   border: 1px solid #09090b;
-  cursor: pointer;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+input[type='range'].slider::-moz-range-thumb:active {
+  cursor: grabbing;
 }
 
 .check-row {
@@ -769,8 +793,9 @@ input[type='range'].slider::-moz-range-thumb {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.84);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 55;
   display: flex;
   align-items: center;
@@ -781,8 +806,8 @@ input[type='range'].slider::-moz-range-thumb {
 .modal-window {
   width: min(1140px, 96vw);
   height: min(86vh, 880px);
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
+  background: #0b0b0e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -802,32 +827,34 @@ input[type='range'].slider::-moz-range-thumb {
   overflow-y: auto;
 }
 
-/* CRITICAL CONSTRAINT: Neutral light card with NO CSS inversion so Matplotlib colormaps & axes stay accurate */
+/* Eye-friendly obsidian cards with NO CSS color inversion on Matplotlib images */
 .figure-card {
-  background: #f8fafc;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  background: #121216;
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .figure-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  background: #17171c;
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
 }
 
 .figure-card-img-wrap {
-  background: #ffffff;
+  background: #08080a;
   padding: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 210px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .figure-card-img-wrap img {
@@ -847,13 +874,48 @@ input[type='range'].slider::-moz-range-thumb {
 .figure-card-title {
   font-size: 12.5px;
   font-weight: 600;
-  color: #0f172a;
+  color: #e4e4e7;
 }
 
 .figure-card-sub {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: #475569;
+  color: #8e8e99;
+}
+
+.figure-card-nb-link {
+  color: #8e8e99;
+  text-decoration: underline;
+  text-decoration-color: rgba(142, 142, 153, 0.45);
+}
+
+.figure-card-nb-link:hover {
+  color: #e4e4e7;
+}
+
+.figure-card-repo-link {
+  font-size: 11px;
+  color: #7aa2f7;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.figure-card-repo-link:hover {
+  color: #9ec0ff;
+}
+
+.figure-card-zoom-icon {
+  color: #9ca3af;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: color 0.12s ease;
+}
+
+.figure-card:hover .figure-card-zoom-icon {
+  color: #e4e4e7;
 }
 
 /* Scrollbar styling */

@@ -46,11 +46,11 @@ export const FiguresModal: React.FC<FiguresModalProps> = ({
       <div className="modal-window" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: '#e4e4e7' }}>
               Notebook &amp; Repository Figures ({filtered.length})
             </div>
-            <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-              Original Matplotlib outputs displayed on neutral light cards to preserve colormaps &amp; axes
+            <div className="mono" style={{ fontSize: 11, color: '#8e8e99', marginTop: 2 }}>
+              Original Matplotlib outputs displayed uninverted inside dark obsidian telemetry frames
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -85,7 +85,7 @@ export const FiguresModal: React.FC<FiguresModalProps> = ({
               <div className="figure-card-meta">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
                   <div className="figure-card-title">{item.title}</div>
-                  <ZoomIn size={14} color="#475569" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <ZoomIn size={14} className="figure-card-zoom-icon" />
                 </div>
                 <div className="figure-card-sub">
                   {item.notebookUrl ? (
@@ -94,7 +94,7 @@ export const FiguresModal: React.FC<FiguresModalProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      style={{ color: '#334155', textDecoration: 'underline' }}
+                      className="figure-card-nb-link"
                     >
                       {item.notebook}
                     </a>
@@ -108,15 +108,7 @@ export const FiguresModal: React.FC<FiguresModalProps> = ({
                   target="_blank"
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  style={{
-                    fontSize: 11,
-                    color: '#0284c7',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    marginTop: 2,
-                  }}
+                  className="figure-card-repo-link"
                 >
                   {item.repoName} <ExternalLink size={11} />
                 </a>
@@ -130,13 +122,14 @@ export const FiguresModal: React.FC<FiguresModalProps> = ({
       {zoomItem && (
         <div
           className="modal-backdrop"
-          style={{ zIndex: 70, background: 'rgba(2, 6, 14, 0.9)' }}
+          style={{ zIndex: 70, background: 'rgba(0, 0, 0, 0.88)' }}
           onClick={() => setZoomItem(null)}
         >
           <div
             style={{
-              background: '#ffffff',
-              color: '#0f172a',
+              background: '#0b0b0e',
+              color: '#e4e4e7',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               borderRadius: 8,
               padding: 16,
               maxWidth: '92vw',
@@ -144,29 +137,39 @@ export const FiguresModal: React.FC<FiguresModalProps> = ({
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
+              boxShadow: '0 24px 64px rgba(0, 0, 0, 0.9)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
               <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{zoomItem.title}</div>
-                <div className="mono" style={{ fontSize: 11, color: '#475569' }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: '#e4e4e7' }}>{zoomItem.title}</div>
+                <div className="mono" style={{ fontSize: 11, color: '#8e8e99' }}>
                   {zoomItem.repoName} / {zoomItem.notebook}
                 </div>
               </div>
               <button
-                className="btn btn-sm"
-                style={{ background: '#f1f5f9', color: '#0f172a', borderColor: '#cbd5e1' }}
+                className="btn btn-sm btn-flat"
                 onClick={() => setZoomItem(null)}
               >
                 <X size={14} /> Close Zoom
               </button>
             </div>
-            <div style={{ overflow: 'auto', display: 'flex', justifyContent: 'center' }}>
+            <div
+              style={{
+                overflow: 'auto',
+                display: 'flex',
+                justifyContent: 'center',
+                background: '#08080a',
+                border: '1px solid rgba(255, 255, 255, 0.05)',
+                borderRadius: 6,
+                padding: 10,
+              }}
+            >
               <img
                 src={assetUrl(zoomItem.file)}
                 alt={zoomItem.title}
-                style={{ maxWidth: '100%', maxHeight: '78vh', objectFit: 'contain', filter: 'none' }}
+                style={{ maxWidth: '100%', maxHeight: '76vh', objectFit: 'contain', filter: 'none' }}
               />
             </div>
           </div>

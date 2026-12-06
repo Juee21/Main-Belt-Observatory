@@ -198,7 +198,13 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
   );
 
   const floatingProbeCard = (
-    <div className="floating-probe-card" onMouseDown={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
+    <div
+      className="floating-probe-card"
+      onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+    >
       <div
         className="panel-title"
         style={{ marginBottom: probeCollapsed ? 0 : 8, cursor: 'pointer' }}
@@ -234,8 +240,8 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
                 <span style={{ color: 'var(--text-secondary)' }}>a_p (AU)</span>
                 <EditableProbeValue
                   value={probeA}
-                  min={2.02}
-                  max={3.45}
+                  min={2.0}
+                  max={3.5}
                   step={0.001}
                   ariaLabel="Probe semi-major axis a_p (AU)"
                   onChange={(v) => {
@@ -246,11 +252,14 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
               </div>
               <input
                 type="range"
-                min={2.02}
-                max={3.45}
-                step={0.005}
+                min={2.0}
+                max={3.5}
+                step={0.001}
                 value={probeA}
                 className="slider"
+                onMouseDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
                 onChange={(e) => {
                   if (!probeEnabled) setProbeEnabled(true);
                   setProbeA(parseFloat(e.target.value));
@@ -262,8 +271,8 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
                 <span style={{ color: 'var(--text-secondary)' }}>e_p</span>
                 <EditableProbeValue
                   value={probeE}
-                  min={0.01}
-                  max={0.38}
+                  min={0}
+                  max={0.4}
                   step={0.001}
                   ariaLabel="Probe eccentricity e_p"
                   onChange={(v) => {
@@ -274,11 +283,14 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
               </div>
               <input
                 type="range"
-                min={0.01}
-                max={0.38}
-                step={0.003}
+                min={0}
+                max={0.4}
+                step={0.001}
                 value={probeE}
                 className="slider"
+                onMouseDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
                 onChange={(e) => {
                   if (!probeEnabled) setProbeEnabled(true);
                   setProbeE(parseFloat(e.target.value));
@@ -290,8 +302,8 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
                 <span style={{ color: 'var(--text-secondary)' }}>sin i_p</span>
                 <EditableProbeValue
                   value={probeSinI}
-                  min={0.01}
-                  max={0.55}
+                  min={0}
+                  max={0.58}
                   step={0.001}
                   ariaLabel="Probe inclination sin i_p"
                   onChange={(v) => {
@@ -302,11 +314,14 @@ export const DynamicsLayer: React.FC<DynamicsLayerProps> = ({
               </div>
               <input
                 type="range"
-                min={0.01}
-                max={0.55}
-                step={0.005}
+                min={0}
+                max={0.58}
+                step={0.001}
                 value={probeSinI}
                 className="slider"
+                onMouseDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
                 onChange={(e) => {
                   if (!probeEnabled) setProbeEnabled(true);
                   setProbeSinI(parseFloat(e.target.value));

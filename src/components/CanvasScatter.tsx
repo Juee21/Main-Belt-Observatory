@@ -307,29 +307,48 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       }
     }
 
-    // 6. Selected Asteroid Target Reticle
+    // 6. Selected Asteroid Target Reticle (Laser Coral #ff3b5c)
     if (highlightedPt) {
       const px = toPxX(highlightedPt.x);
       const py = toPxY(highlightedPt.y);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
+
+      ctx.strokeStyle = 'rgba(255, 59, 92, 0.35)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(px, py, 7, 0, Math.PI * 2);
+      ctx.moveTo(px - 15, py);
+      ctx.lineTo(px + 15, py);
+      ctx.moveTo(px, py - 15);
+      ctx.lineTo(px, py + 15);
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(96, 165, 250, 0.9)';
+
+      ctx.strokeStyle = '#040405';
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.moveTo(px - 12, py);
-      ctx.lineTo(px + 12, py);
-      ctx.moveTo(px, py - 12);
-      ctx.lineTo(px, py + 12);
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
       ctx.stroke();
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 59, 92, 0.75)';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = '#ff3b5c';
+      ctx.lineWidth = 2.25;
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // 7. Catalog Region Probe Crosshair (Subtle dashed slate)
+    // 7. Catalog Region Probe Crosshair & Vibrant Reticle (#ff3b5c)
     if (probeTarget) {
       const px = toPxX(probeTarget.x);
       const py = toPxY(probeTarget.y);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+
+      ctx.strokeStyle = 'rgba(255, 59, 92, 0.32)';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -339,11 +358,30 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
       ctx.lineTo(PAD.left + plotW, py);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 1.4;
+
+      // Dark contrast halo underneath
+      ctx.strokeStyle = '#040405';
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Laser coral glowing ring
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 59, 92, 0.75)';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = '#ff3b5c';
+      ctx.lineWidth = 2.25;
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Exact coordinate pinpoint
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.restore();
@@ -506,8 +544,6 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
           }}
         />
 
-        {floatingOverlay}
-
         {hoverInfo && (
           <div
             className="tooltip-box"
@@ -528,6 +564,8 @@ export const CanvasScatter: React.FC<CanvasScatterProps> = ({
           </div>
         )}
       </div>
+
+      {floatingOverlay}
 
       {/* Dedicated thin telemetry footer strip below canvas & X-axis */}
       <div className="canvas-footer">
