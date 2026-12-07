@@ -1,5 +1,7 @@
 # Main Belt Observatory
 
+**Live App:** [main-belt-observatory.pages.dev](https://main-belt-observatory.pages.dev)
+
 A static, interactive scientific web application unifying four asteroid machine learning repositories across **osculating orbital snapshots**, **AstDyS-2 proper orbital dynamics**, **SMASS-II visible reflectance spectroscopy**, and **spectral–dynamical interloper forensics**.
 
 All points, spectra, anomaly rankings, model benchmarks, and Matplotlib figures are extracted directly from pre-computed repository outputs—with zero backend, zero synthetic data, and zero live model retraining.
@@ -64,52 +66,6 @@ main-belt-observatory/
 ├── tsconfig.json
 └── vite.config.ts                  # Subpath-safe config (base: './')
 ```
-
----
-
-## Getting Started
-
-### Prerequisites
-- **Node.js** `>= 20` and **npm**
-- **Python** `>= 3.10` with `pandas`, `numpy`, `pillow` *(only required if regenerating `public/` from the 4 source repositories)*
-
-### Run Locally
-```bash
-npm install
-npm run dev
-```
-Open `http://127.0.0.1:5173/` in your browser.
-
-### Build for Production
-```bash
-npm run build
-npm run preview
-```
-Production static assets are emitted to `dist/` with relative paths (`base: './'`).
-
-### Regenerate Static Artifacts *(Optional)*
-If the 4 read-only source repositories are present in the parent directory (`../`), regenerate and validate all JSON and WebP files with:
-```bash
-python scripts/build_artifacts.py
-```
-The script runs 15 automated integrity assertions covering provisional designation ID normalization, complete Bus class coverage, `rms_a` precision, strict in-bounds grid binning, aligned sample overlap flags, and file/notebook existence.
-
----
-
-## Deployment
-
-Deploy the static `dist/` folder directly to any static host:
-
-- **GitHub Pages**:
-  ```bash
-  npm run build
-  npx gh-pages -d dist
-  ```
-- **Cloudflare Pages**:
-  ```bash
-  npm run build
-  npx wrangler pages deploy dist --project-name main-belt-observatory
-  ```
 
 ---
 
